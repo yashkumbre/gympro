@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymPro - Gym Management System</title>
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;GymPro&quot;,&quot;short_name&quot;:&quot;GymPro&quot;,&quot;start_url&quot;:&quot;/&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;theme_color&quot;:&quot;#3b82f6&quot;,&quot;background_color&quot;:&quot;#ffffff&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%233b82f6'/%3E%3Ctext x='50' y='60' text-anchor='middle' fill='white' font-size='30' font-weight='bold'%3EGP%3C/text%3E%3C/svg%3E&quot;,&quot;sizes&quot;:&quot;192x192&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}]}">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #3b82f6;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .setup-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .setup-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px 15px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            min-width: 120px;
+        }
+
+        .nav-tab.active {
+            background: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .dashboard-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input, .search-filter select {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-filter input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .member-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .member-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .member-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .member-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 3px solid #3b82f6;
+        }
+
+        .member-info h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .member-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .member-details {
+            margin-top: 15px;
+        }
+
+        .member-details div {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .member-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .member-actions button {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-expiring {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-expired {
+            background: #fecaca;
+            color: #dc2626;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: #ef4444;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .notification.warning {
+            background: #f59e0b;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .trainer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .trainer-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .photo-upload {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .photo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #3b82f6;
+            cursor: pointer;
+        }
+
+        .photo-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px dashed #d1d5db;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: center;
+            color: #666;
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .time-slot {
+            padding: 8px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .time-slot:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .time-slot.selected {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .time-slot.full {
+            background: #fecaca;
+            border-color: #dc2626;
+            color: #dc2626;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .search-filter {
+                flex-direction: column;
+            }
+            
+            .search-filter input {
+                min-width: auto;
+            }
+            
+            .member-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🏋️ GymPro</h1>
+            <p>Professional Gym Management System</p>
+            <div id="gymInfo" style="margin-top: 15px; display: none;">
+                <h3 id="gymNameDisplay"></h3>
+                <p id="gymDetailsDisplay"></p>
+            </div>
+        </div>
+
+        <!-- Setup Modal -->
+        <div id="setupModal" class="setup-modal" style="display: none;">
+            <div class="setup-content">
+                <h2>🎯 Welcome to GymPro!</h2>
+                <p>Let's set up your gym details first:</p>
+                
+                <form id="setupForm">
+                    <div class="form-group">
+                        <label>Gym Name</label>
+                        <input type="text" id="setupGymName" required placeholder="Enter your gym name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Morning Timings</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="time" id="setupMorningStart" placeholder="Start Time">
+                            <input type="time" id="setupMorningEnd" placeholder="End Time">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Evening Timings</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="time" id="setupEveningStart" placeholder="Start Time">
+                            <input type="time" id="setupEveningEnd" placeholder="End Time">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Maximum Capacity per Time Slot</label>
+                        <input type="number" id="setupCapacity" required min="1" placeholder="e.g., 20">
+                    </div>
+                    
+                    <button type="button" class="btn" onclick="completeSetup()">🚀 Setup Complete</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="nav-tab" data-tab="members">👥 Members</button>
+            <button class="nav-tab" data-tab="trainers">💪 Trainers</button>
+            <button class="nav-tab" data-tab="analytics">📈 Analytics</button>
+            <button class="nav-tab" data-tab="settings">⚙️ Settings</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <h3 id="totalMembers">0</h3>
+                    <p>Total Members</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3 id="activeMembers">0</h3>
+                    <p>Active Members</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3 id="expiringMembers">0</h3>
+                    <p>Expiring Soon</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3 id="totalTrainers">0</h3>
+                    <p>Total Trainers</p>
+                </div>
+            </div>
+            
+            <div id="notifications" style="margin-top: 30px;">
+                <h3>🔔 Recent Notifications</h3>
+                <div id="notificationsList"></div>
+            </div>
+        </div>
+
+        <!-- Members Tab -->
+        <div id="members" class="tab-content">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 20px;">
+                <h2>Member Management</h2>
+                <button class="btn" onclick="openAddMemberModal()">➕ Add Member</button>
+            </div>
+            
+            <div class="search-filter">
+                <input type="text" id="memberSearch" placeholder="🔍 Search members..." oninput="filterMembers()">
+                <select id="planFilter" onchange="filterMembers()">
+                    <option value="">All Plans</option>
+                    <option value="1">1 Month</option>
+                    <option value="3">3 Months</option>
+                    <option value="6">6 Months</option>
+                    <option value="12">12 Months</option>
+                </select>
+                <select id="experienceFilter" onchange="filterMembers()">
+                    <option value="">All Levels</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+                <select id="statusFilter" onchange="filterMembers()">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="expiring">Expiring Soon</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+            
+            <div id="membersList" class="member-grid"></div>
+        </div>
+
+        <!-- Trainers Tab -->
+        <div id="trainers" class="tab-content">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 20px;">
+                <h2>Trainer Management</h2>
+                <button class="btn" onclick="openAddTrainerModal()">➕ Add Trainer</button>
+            </div>
+            
+            <div id="trainersList" class="trainer-grid"></div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <h2>📈 Analytics & Reports</h2>
+            
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <h3 id="monthlyRevenue">₹0</h3>
+                    <p>Monthly Revenue</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3 id="averageStay">0</h3>
+                    <p>Avg. Membership (months)</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3 id="peakHours">--</h3>
+                    <p>Peak Hours</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3 id="retentionRate">0%</h3>
+                    <p>Retention Rate</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button class="btn" onclick="exportData()">📁 Export Member Data</button>
+                <button class="btn btn-success" onclick="generateReport()">📊 Generate Report</button>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <h2>⚙️ Settings</h2>
+            
+            <div class="form-group">
+                <label>Gym Name</label>
+                <input type="text" id="settingsGymName" placeholder="Gym Name">
+            </div>
+            
+            <div class="form-group">
+                <label>Morning Timings</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="time" id="settingsMorningStart">
+                    <input type="time" id="settingsMorningEnd">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Evening Timings</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="time" id="settingsEveningStart">
+                    <input type="time" id="settingsEveningEnd">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Maximum Capacity per Time Slot</label>
+                <input type="number" id="settingsCapacity" min="1">
+            </div>
+            
+            <button class="btn" onclick="updateSettings()">💾 Update Settings</button>
+            <button class="btn btn-warning" onclick="backupData()">☁️ Backup Data</button>
+            <button class="btn btn-danger" onclick="resetApp()">🔄 Reset App</button>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="addMemberModal" class="modal">
+        <div class="modal-content">
+            <h2>➕ Add New Member</h2>
+            
+            <form id="addMemberForm">
+                <div class="form-group">
+                    <label>Photo</label>
+                    <div class="photo-upload">
+                        <div class="photo-placeholder" onclick="document.getElementById('memberPhoto').click()">
+                            📷 Click to add photo
+                        </div>
+                        <input type="file" id="memberPhoto" accept="image/*" style="display: none;" onchange="previewPhoto(this, 'memberPhotoPreview')">
+                        <img id="memberPhotoPreview" class="photo-preview" style="display: none;" onclick="document.getElementById('memberPhoto').click()">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="memberName" required placeholder="Enter full name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="memberAge" required min="1" max="100" placeholder="Enter age">
+                </div>
+                
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="memberMobile" required placeholder="Enter mobile number">
+                </div>
+                
+                <div class="form-group">
+                    <label>Subscription Plan (Months)</label>
+                    <select id="memberPlan" required>
+                        <option value="">Select Plan</option>
+                        <option value="1">1 Month</option>
+                        <option value="3">3 Months</option>
+                        <option value="6">6 Months</option>
+                        <option value="12">12 Months</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="memberStartDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Fitness Experience</label>
+                    <select id="memberExperience" required>
+                        <option value="">Select Experience</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Preferred Time Slot</label>
+                    <div id="timeSlots" class="time-slots"></div>
+                    <input type="hidden" id="selectedTimeSlot" required>
+                </div>
+                
+                <div id="trainerSuggestion" style="display: none; margin-top: 15px; padding: 15px; background: #eff6ff; border-radius: 8px;">
+                    <h4>💡 Suggested Trainer:</h4>
+                    <p id="suggestedTrainerName"></p>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="addMember()">✅ Add Member</button>
+                    <button type="button" class="btn btn-danger" onclick="closeModal('addMemberModal')">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Trainer Modal -->
+    <div id="addTrainerModal" class="modal">
+        <div class="modal-content">
+            <h2>➕ Add New Trainer</h2>
+            
+            <form id="addTrainerForm">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="trainerName" required placeholder="Enter trainer name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="trainerAge" required min="18" max="70" placeholder="Enter age">
+                </div>
+                
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="tel" id="trainerContact" required placeholder="Enter contact number">
+                </div>
+                
+                <div class="form-group">
+                    <label>Specialty</label>
+                    <select id="trainerSpecialty" required>
+                        <option value="">Select Specialty</option>
+                        <option value="Weight Training">Weight Training</option>
+                        <option value="Cardio Training">Cardio Training</option>
+                        <option value="Personal Training">Personal Training</option>
+                        <option value="Group Fitness">Group Fitness</option>
+                        <option value="Yoga">Yoga</option>
+                        <option value="CrossFit">CrossFit</option>
+                        <option value="General Fitness">General Fitness</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Working Hours</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="time" id="trainerStartTime" required>
+                        <input type="time" id="trainerEndTime" required>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="addTrainer()">✅ Add Trainer</button>
+                    <button type="button" class="btn btn-danger" onclick="closeModal('addTrainerModal')">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Member Modal -->
+    <div id="editMemberModal" class="modal">
+        <div class="modal-content">
+            <h2>✏️ Edit Member</h2>
+            
+            <form id="editMemberForm">
+                <input type="hidden" id="editMemberId">
+                
+                <div class="form-group">
+                    <label>Photo</label>
+                    <div class="photo-upload">
+                        <img id="editMemberPhotoPreview" class="photo-preview" onclick="document.getElementById('editMemberPhoto').click()">
+                        <input type="file" id="editMemberPhoto" accept="image/*" style="display: none;" onchange="previewPhoto(this, 'editMemberPhotoPreview')">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editMemberName" required placeholder="Enter full name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="editMemberAge" required min="1" max="100" placeholder="Enter age">
+                </div>
+                
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="editMemberMobile" required placeholder="Enter mobile number">
+                </div>
+                
+                <div class="form-group">
+                    <label>Subscription Plan (Months)</label>
+                    <select id="editMemberPlan" required>
+                        <option value="">Select Plan</option>
+                        <option value="1">1 Month</option>
+                        <option value="3">3 Months</option>
+                        <option value="6">6 Months</option>
+                        <option value="12">12 Months</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="editMemberStartDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Fitness Experience</label>
+                    <select id="editMemberExperience" required>
+                        <option value="">Select Experience</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Preferred Time Slot</label>
+                    <div id="editTimeSlots" class="time-slots"></div>
+                    <input type="hidden" id="editSelectedTimeSlot" required>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="updateMember()">💾 Update Member</button>
+                    <button type="button" class="btn btn-danger" onclick="closeModal('editMemberModal')">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Global variables
+        let gymData = {
+            name: '',
+            morningStart: '',
+            morningEnd: '',
+            eveningStart: '',
+            eveningEnd: '',
+            capacity: 0
+        };
+        
+        let members = [];
+        let trainers = [];
+        let currentEditId = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            checkFirstTime();
+            generateTimeSlots();
+            checkExpiringMemberships();
+            updateDashboard();
+            
+            // Set today's date as default
+            document.getElementById('memberStartDate').value = new Date().toISOString().split('T')[0];
+            
+            // Tab navigation
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+        });
+
+        // Check if first time user
+        function checkFirstTime() {
+            const isSetup = localStorage.getItem('gymProSetup');
+            if (!isSetup) {
+                document.getElementById('setupModal').style.display = 'flex';
+            } else {
+                loadGymInfo();
+            }
+        }
+
+        // Setup completion function
+        function completeSetup() {
+            const gymName = document.getElementById('setupGymName').value.trim();
+            const capacity = document.getElementById('setupCapacity').value;
+            
+            if (!gymName) {
+                alert('Please enter gym name');
+                return;
+            }
+            
+            if (!capacity || capacity < 1) {
+                alert('Please enter valid capacity');
+                return;
+            }
+            
+            gymData = {
+                name: gymName,
+                morningStart: document.getElementById('setupMorningStart').value || '06:00',
+                morningEnd: document.getElementById('setupMorningEnd').value || '10:00',
+                eveningStart: document.getElementById('setupEveningStart').value || '17:00',
+                eveningEnd: document.getElementById('setupEveningEnd').value || '21:00',
+                capacity: parseInt(capacity)
+            };
+            
+            localStorage.setItem('gymProData', JSON.stringify(gymData));
+            localStorage.setItem('gymProSetup', 'true');
+            
+            document.getElementById('setupModal').style.display = 'none';
+            loadGymInfo();
+            generateTimeSlots();
+            alert('Setup completed successfully!');
+        }
+
+        // Setup form submission
+        document.getElementById('setupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const gymName = document.getElementById('setupGymName').value;
+            const capacity = document.getElementById('setupCapacity').value;
+            
+            // Validate required fields
+            if (!gymName || !capacity) {
+                showNotification('⚠️ Please fill gym name and capacity', 'error');
+                return;
+            }
+            
+            gymData = {
+                name: gymName,
+                morningStart: document.getElementById('setupMorningStart').value || '06:00',
+                morningEnd: document.getElementById('setupMorningEnd').value || '10:00',
+                eveningStart: document.getElementById('setupEveningStart').value || '17:00',
+                eveningEnd: document.getElementById('setupEveningEnd').value || '21:00',
+                capacity: parseInt(capacity)
+            };
+            
+            try {
+                localStorage.setItem('gymProData', JSON.stringify(gymData));
+                localStorage.setItem('gymProSetup', 'true');
+                
+                document.getElementById('setupModal').style.display = 'none';
+                loadGymInfo();
+                generateTimeSlots();
+                showNotification('🎉 Gym setup completed successfully!', 'success');
+            } catch (error) {
+                console.error('Setup error:', error);
+                showNotification('❌ Setup failed. Please try again.', 'error');
+            }
+        });
+
+        // Load gym info
+        function loadGymInfo() {
+            const data = localStorage.getItem('gymProData');
+            if (data) {
+                gymData = JSON.parse(data);
+                document.getElementById('gymInfo').style.display = 'block';
+                document.getElementById('gymNameDisplay').textContent = gymData.name;
+                document.getElementById('gymDetailsDisplay').textContent = 
+                    `${gymData.morningStart || 'N/A'} - ${gymData.morningEnd || 'N/A'} | ${gymData.eveningStart || 'N/A'} - ${gymData.eveningEnd || 'N/A'} | Capacity: ${gymData.capacity || 0}`;
+                
+                // Update settings form
+                document.getElementById('settingsGymName').value = gymData.name || '';
+                document.getElementById('settingsMorningStart').value = gymData.morningStart || '';
+                document.getElementById('settingsMorningEnd').value = gymData.morningEnd || '';
+                document.getElementById('settingsEveningStart').value = gymData.eveningStart || '';
+                document.getElementById('settingsEveningEnd').value = gymData.eveningEnd || '';
+                document.getElementById('settingsCapacity').value = gymData.capacity || '';
+            }
+        }
+
+        // Generate time slots
+        function generateTimeSlots() {
+            const morningSlots = generateSlotTimes(gymData.morningStart, gymData.morningEnd);
+            const eveningSlots = generateSlotTimes(gymData.eveningStart, gymData.eveningEnd);
+            const allSlots = [...morningSlots, ...eveningSlots];
+            
+            const slotsContainer = document.getElementById('timeSlots');
+            const editSlotsContainer = document.getElementById('editTimeSlots');
+            
+            [slotsContainer, editSlotsContainer].forEach(container => {
+                if (container) {
+                    container.innerHTML = '';
+                    allSlots.forEach(slot => {
+                        const slotElement = document.createElement('div');
+                        slotElement.className = 'time-slot';
+                        slotElement.textContent = slot;
+                        slotElement.onclick = () => selectTimeSlot(slotElement, slot, container);
+                        
+                        // Check capacity
+                        const slotCount = members.filter(m => m.timeSlot === slot && m.status === 'active').length;
+                        if (slotCount >= gymData.capacity) {
+                            slotElement.classList.add('full');
+                            slotElement.textContent += ` (${slotCount}/${gymData.capacity})`;
+                        } else {
+                            slotElement.textContent += ` (${slotCount}/${gymData.capacity})`;
+                        }
+                        
+                        container.appendChild(slotElement);
+                    });
+                }
+            });
+        }
+
+        // Generate slot times based on start and end time
+        function generateSlotTimes(start, end) {
+            if (!start || !end) return [];
+            
+            const slots = [];
+            const startTime = new Date(`2000-01-01T${start}`);
+            const endTime = new Date(`2000-01-01T${end}`);
+            
+            while (startTime < endTime) {
+                const nextHour = new Date(startTime.getTime() + 60 * 60 * 1000);
+                if (nextHour <= endTime) {
+                    const slotText = `${startTime.toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit', hour12: false})} - ${nextHour.toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit', hour12: false})}`;
+                    slots.push(slotText);
+                }
+                startTime.setHours(startTime.getHours() + 1);
+            }
+            
+            return slots;
+        }
+
+        // Select time slot
+        function selectTimeSlot(element, slot, container) {
+            if (element.classList.contains('full')) {
+                showNotification('⚠️ This time slot is full! Please choose another slot.', 'warning');
+                return;
+            }
+            
+            container.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            if (container.id === 'timeSlots') {
+                document.getElementById('selectedTimeSlot').value = slot;
+            } else {
+                document.getElementById('editSelectedTimeSlot').value = slot;
+            }
+            
+            suggestTrainer();
+        }
+
+        // Suggest trainer based on member profile
+        function suggestTrainer() {
+            const experience = document.getElementById('memberExperience').value || document.getElementById('editMemberExperience').value;
+            const timeSlot = document.getElementById('selectedTimeSlot').value || document.getElementById('editSelectedTimeSlot').value;
+            
+            if (!experience || !timeSlot) return;
+            
+            // Find suitable trainer
+            const availableTrainers = trainers.filter(trainer => {
+                const trainerStart = trainer.startTime;
+                const trainerEnd = trainer.endTime;
+                const slotStart = timeSlot.split(' - ')[0];
+                
+                return slotStart >= trainerStart && slotStart < trainerEnd;
+            });
+            
+            if (availableTrainers.length > 0) {
+                // Sort by workload (fewer assigned members = better)
+                availableTrainers.sort((a, b) => {
+                    const aLoad = members.filter(m => m.assignedTrainer === a.id).length;
+                    const bLoad = members.filter(m => m.assignedTrainer === b.id).length;
+                    return aLoad - bLoad;
+                });
+                
+                const suggested = availableTrainers[0];
+                const suggestionDiv = document.getElementById('trainerSuggestion');
+                if (suggestionDiv) {
+                    suggestionDiv.style.display = 'block';
+                    document.getElementById('suggestedTrainerName').textContent = 
+                        `${suggested.name} (${suggested.specialty}) - Current load: ${members.filter(m => m.assignedTrainer === suggested.id).length} members`;
+                }
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'members') {
+                renderMembers();
+            } else if (tabName === 'trainers') {
+                renderTrainers();
+            } else if (tabName === 'dashboard') {
+                updateDashboard();
+            } else if (tabName === 'analytics') {
+                updateAnalytics();
+            }
+        }
+
+        // Add member function
+        function addMember() {
+            const name = document.getElementById('memberName').value.trim();
+            const age = document.getElementById('memberAge').value;
+            const mobile = document.getElementById('memberMobile').value.trim();
+            const plan = document.getElementById('memberPlan').value;
+            const startDate = document.getElementById('memberStartDate').value;
+            const experience = document.getElementById('memberExperience').value;
+            const timeSlot = document.getElementById('selectedTimeSlot').value;
+            
+            // Validation
+            if (!name || !age || !mobile || !plan || !startDate || !experience || !timeSlot) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            const memberData = {
+                id: Date.now().toString(),
+                name: name,
+                age: parseInt(age),
+                mobile: mobile,
+                plan: parseInt(plan),
+                startDate: startDate,
+                experience: experience,
+                timeSlot: timeSlot,
+                photo: document.getElementById('memberPhotoPreview').src || '',
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+            
+            // Calculate end date
+            const start = new Date(startDate);
+            const end = new Date(start);
+            end.setMonth(end.getMonth() + memberData.plan);
+            memberData.endDate = end.toISOString().split('T')[0];
+            
+            // Calculate status
+            const today = new Date();
+            const daysLeft = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+            
+            if (daysLeft < 0) {
+                memberData.status = 'expired';
+            } else if (daysLeft <= 1) {
+                memberData.status = 'expiring';
+            } else {
+                memberData.status = 'active';
+            }
+            
+            // Assign trainer
+            const availableTrainers = trainers.filter(trainer => {
+                const slotStart = timeSlot.split(' - ')[0];
+                return slotStart >= trainer.startTime && slotStart < trainer.endTime;
+            });
+            
+            if (availableTrainers.length > 0) {
+                availableTrainers.sort((a, b) => {
+                    const aLoad = members.filter(m => m.assignedTrainer === a.id).length;
+                    const bLoad = members.filter(m => m.assignedTrainer === b.id).length;
+                    return aLoad - bLoad;
+                });
+                memberData.assignedTrainer = availableTrainers[0].id;
+                memberData.trainerName = availableTrainers[0].name;
+            }
+            
+            members.push(memberData);
+            saveData();
+            closeModal('addMemberModal');
+            renderMembers();
+            updateDashboard();
+            generateTimeSlots();
+            alert(`Member ${memberData.name} added successfully!`);
+            
+            // Reset form
+            document.getElementById('memberName').value = '';
+            document.getElementById('memberAge').value = '';
+            document.getElementById('memberMobile').value = '';
+            document.getElementById('memberPlan').value = '';
+            document.getElementById('memberStartDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('memberExperience').value = '';
+            document.getElementById('selectedTimeSlot').value = '';
+            document.getElementById('memberPhotoPreview').style.display = 'none';
+            document.querySelector('.photo-placeholder').style.display = 'block';
+        }
+
+        // Add trainer function
+        function addTrainer() {
+            const name = document.getElementById('trainerName').value.trim();
+            const age = document.getElementById('trainerAge').value;
+            const contact = document.getElementById('trainerContact').value.trim();
+            const specialty = document.getElementById('trainerSpecialty').value;
+            const startTime = document.getElementById('trainerStartTime').value;
+            const endTime = document.getElementById('trainerEndTime').value;
+            
+            if (!name || !age || !contact || !specialty || !startTime || !endTime) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            const trainerData = {
+                id: Date.now().toString(),
+                name: name,
+                age: parseInt(age),
+                contact: contact,
+                specialty: specialty,
+                startTime: startTime,
+                endTime: endTime,
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+            
+            trainers.push(trainerData);
+            saveData();
+            closeModal('addTrainerModal');
+            renderTrainers();
+            updateDashboard();
+            alert(`Trainer ${trainerData.name} added successfully!`);
+            
+            // Reset form
+            document.getElementById('trainerName').value = '';
+            document.getElementById('trainerAge').value = '';
+            document.getElementById('trainerContact').value = '';
+            document.getElementById('trainerSpecialty').value = '';
+            document.getElementById('trainerStartTime').value = '';
+            document.getElementById('trainerEndTime').value = '';
+        }
+
+        // Update member function
+        function updateMember() {
+            const id = document.getElementById('editMemberId').value;
+            const memberIndex = members.findIndex(m => m.id === id);
+            
+            if (memberIndex === -1) {
+                alert('Member not found');
+                return;
+            }
+            
+            const name = document.getElementById('editMemberName').value.trim();
+            const age = document.getElementById('editMemberAge').value;
+            const mobile = document.getElementById('editMemberMobile').value.trim();
+            const plan = document.getElementById('editMemberPlan').value;
+            const startDate = document.getElementById('editMemberStartDate').value;
+            const experience = document.getElementById('editMemberExperience').value;
+            const timeSlot = document.getElementById('editSelectedTimeSlot').value;
+            
+            if (!name || !age || !mobile || !plan || !startDate || !experience || !timeSlot) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            const updatedData = {
+                ...members[memberIndex],
+                name: name,
+                age: parseInt(age),
+                mobile: mobile,
+                plan: parseInt(plan),
+                startDate: startDate,
+                experience: experience,
+                timeSlot: timeSlot,
+                photo: document.getElementById('editMemberPhotoPreview').src || ''
+            };
+            
+            // Recalculate end date
+            const start = new Date(startDate);
+            const end = new Date(start);
+            end.setMonth(end.getMonth() + updatedData.plan);
+            updatedData.endDate = end.toISOString().split('T')[0];
+            
+            // Recalculate status
+            const today = new Date();
+            const daysLeft = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+            
+            if (daysLeft < 0) {
+                updatedData.status = 'expired';
+            } else if (daysLeft <= 1) {
+                updatedData.status = 'expiring';
+            } else {
+                updatedData.status = 'active';
+            }
+            
+            members[memberIndex] = updatedData;
+            saveData();
+            closeModal('editMemberModal');
+            renderMembers();
+            updateDashboard();
+            generateTimeSlots();
+            alert(`Member ${updatedData.name} updated successfully!`);
+        }
+
+        // Add member form submission
+        document.getElementById('addMemberForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                id: Date.now().toString(),
+                name: document.getElementById('memberName').value,
+                age: parseInt(document.getElementById('memberAge').value),
+                mobile: document.getElementById('memberMobile').value,
+                plan: parseInt(document.getElementById('memberPlan').value),
+                startDate: document.getElementById('memberStartDate').value,
+                experience: document.getElementById('memberExperience').value,
+                timeSlot: document.getElementById('selectedTimeSlot').value,
+                photo: document.getElementById('memberPhotoPreview').src || '',
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+            
+            // Calculate end date
+            const startDate = new Date(formData.startDate);
+            const endDate = new Date(startDate);
+            endDate.setMonth(endDate.getMonth() + formData.plan);
+            formData.endDate = endDate.toISOString().split('T')[0];
+            
+            // Calculate status
+            const today = new Date();
+            const daysUntilExpiry = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+            
+            if (daysUntilExpiry < 0) {
+                formData.status = 'expired';
+            } else if (daysUntilExpiry <= 1) {
+                formData.status = 'expiring';
+            } else {
+                formData.status = 'active';
+            }
+            
+            // Suggest and assign trainer
+            const availableTrainers = trainers.filter(trainer => {
+                const slotStart = formData.timeSlot.split(' - ')[0];
+                return slotStart >= trainer.startTime && slotStart < trainer.endTime;
+            });
+            
+            if (availableTrainers.length > 0) {
+                availableTrainers.sort((a, b) => {
+                    const aLoad = members.filter(m => m.assignedTrainer === a.id).length;
+                    const bLoad = members.filter(m => m.assignedTrainer === b.id).length;
+                    return aLoad - bLoad;
+                });
+                formData.assignedTrainer = availableTrainers[0].id;
+                formData.trainerName = availableTrainers[0].name;
+            }
+            
+            members.push(formData);
+            saveData();
+            closeModal('addMemberModal');
+            renderMembers();
+            updateDashboard();
+            generateTimeSlots();
+            
+            showNotification(`✅ Member ${formData.name} added successfully!`, 'success');
+            
+            // Reset form
+            document.getElementById('addMemberForm').reset();
+            document.getElementById('memberPhotoPreview').style.display = 'none';
+            document.querySelector('.photo-placeholder').style.display = 'block';
+        });
+
+        // Add trainer form submission
+        document.getElementById('addTrainerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                id: Date.now().toString(),
+                name: document.getElementById('trainerName').value,
+                age: parseInt(document.getElementById('trainerAge').value),
+                contact: document.getElementById('trainerContact').value,
+                specialty: document.getElementById('trainerSpecialty').value,
+                startTime: document.getElementById('trainerStartTime').value,
+                endTime: document.getElementById('trainerEndTime').value,
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+            
+            trainers.push(formData);
+            saveData();
+            closeModal('addTrainerModal');
+            renderTrainers();
+            updateDashboard();
+            
+            showNotification(`✅ Trainer ${formData.name} added successfully!`, 'success');
+            
+            // Reset form
+            document.getElementById('addTrainerForm').reset();
+        });
+
+        // Edit member form submission
+        document.getElementById('editMemberForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('editMemberId').value;
+            const memberIndex = members.findIndex(m => m.id === id);
+            
+            if (memberIndex !== -1) {
+                const formData = {
+                    ...members[memberIndex],
+                    name: document.getElementById('editMemberName').value,
+                    age: parseInt(document.getElementById('editMemberAge').value),
+                    mobile: document.getElementById('editMemberMobile').value,
+                    plan: parseInt(document.getElementById('editMemberPlan').value),
+                    startDate: document.getElementById('editMemberStartDate').value,
+                    experience: document.getElementById('editMemberExperience').value,
+                    timeSlot: document.getElementById('editSelectedTimeSlot').value,
+                    photo: document.getElementById('editMemberPhotoPreview').src || ''
+                };
+                
+                // Recalculate end date
+                const startDate = new Date(formData.startDate);
+                const endDate = new Date(startDate);
+                endDate.setMonth(endDate.getMonth() + formData.plan);
+                formData.endDate = endDate.toISOString().split('T')[0];
+                
+                // Recalculate status
+                const today = new Date();
+                const daysUntilExpiry = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+                
+                if (daysUntilExpiry < 0) {
+                    formData.status = 'expired';
+                } else if (daysUntilExpiry <= 1) {
+                    formData.status = 'expiring';
+                } else {
+                    formData.status = 'active';
+                }
+                
+                members[memberIndex] = formData;
+                saveData();
+                closeModal('editMemberModal');
+                renderMembers();
+                updateDashboard();
+                generateTimeSlots();
+                
+                showNotification(`✅ Member ${formData.name} updated successfully!`, 'success');
+            }
+        });
+
+        // Photo preview
+        function previewPhoto(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById(previewId);
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    if (input.closest('.photo-upload').querySelector('.photo-placeholder')) {
+                        input.closest('.photo-upload').querySelector('.photo-placeholder').style.display = 'none';
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Modal functions
+        function openAddMemberModal() {
+            document.getElementById('addMemberModal').classList.add('show');
+            generateTimeSlots();
+        }
+
+        function openAddTrainerModal() {
+            document.getElementById('addTrainerModal').classList.add('show');
+        }
+
+        function openEditMemberModal(id) {
+            const member = members.find(m => m.id === id);
+            if (!member) return;
+            
+            document.getElementById('editMemberId').value = member.id;
+            document.getElementById('editMemberName').value = member.name;
+            document.getElementById('editMemberAge').value = member.age;
+            document.getElementById('editMemberMobile').value = member.mobile;
+            document.getElementById('editMemberPlan').value = member.plan;
+            document.getElementById('editMemberStartDate').value = member.startDate;
+            document.getElementById('editMemberExperience').value = member.experience;
+            document.getElementById('editSelectedTimeSlot').value = member.timeSlot;
+            
+            if (member.photo) {
+                document.getElementById('editMemberPhotoPreview').src = member.photo;
+                document.getElementById('editMemberPhotoPreview').style.display = 'block';
+            }
+            
+            generateTimeSlots();
+            
+            // Select the current time slot
+            setTimeout(() => {
+                const slotElement = [...document.getElementById('editTimeSlots').querySelectorAll('.time-slot')]
+                    .find(slot => slot.textContent.includes(member.timeSlot));
+                if (slotElement) {
+                    slotElement.classList.add('selected');
+                }
+            }, 100);
+            
+            document.getElementById('editMemberModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Render members
+        function renderMembers() {
+            const container = document.getElementById('membersList');
+            container.innerHTML = '';
+            
+            const filteredMembers = getFilteredMembers();
+            
+            if (filteredMembers.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; grid-column: 1/-1;">No members found</p>';
+                return;
+            }
+            
+            filteredMembers.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'member-card';
+                
+                const statusClass = member.status === 'active' ? 'status-active' : 
+                                  member.status === 'expiring' ? 'status-expiring' : 'status-expired';
+                
+                const trainerName = member.trainerName || 'Not Assigned';
+                
+                card.innerHTML = `
+                    <div class="member-header">
+                        <img src="${member.photo || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%23e5e7eb\'/%3E%3Ctext x=\'50\' y=\'60\' text-anchor=\'middle\' fill=\'%23666\' font-size=\'40\'%3E👤%3C/text%3E%3C/svg%3E'}" 
+                             class="member-photo" alt="${member.name}">
+                        <div class="member-info">
+                            <h4>${member.name}</h4>
+                            <p>${member.age} years • ${member.mobile}</p>
+                            <span class="status-badge ${statusClass}">${member.status.toUpperCase()}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="member-details">
+                        <div><strong>Plan:</strong> <span>${member.plan} Month${member.plan > 1 ? 's' : ''}</span></div>
+                        <div><strong>Start Date:</strong> <span>${member.startDate}</span></div>
+                        <div><strong>End Date:</strong> <span>${member.endDate}</span></div>
+                        <div><strong>Experience:</strong> <span>${member.experience}</span></div>
+                        <div><strong>Time Slot:</strong> <span>${member.timeSlot}</span></div>
+                        <div><strong>Trainer:</strong> <span>${trainerName}</span></div>
+                    </div>
+                    
+                    <div class="member-actions">
+                        <button class="btn" onclick="openEditMemberModal('${member.id}')">✏️ Edit</button>
+                        <button class="btn btn-danger" onclick="deleteMember('${member.id}')">🗑️ Delete</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Render trainers
+        function renderTrainers() {
+            const container = document.getElementById('trainersList');
+            container.innerHTML = '';
+            
+            if (trainers.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; grid-column: 1/-1;">No trainers added yet</p>';
+                return;
+            }
+            
+            trainers.forEach(trainer => {
+                const assignedMembers = members.filter(m => m.assignedTrainer === trainer.id);
+                
+                const card = document.createElement('div');
+                card.className = 'trainer-card';
+                
+                card.innerHTML = `
+                    <h4>${trainer.name}</h4>
+                    <div style="margin: 15px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>Age:</strong> <span>${trainer.age} years</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>Contact:</strong> <span>${trainer.contact}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>Specialty:</strong> <span>${trainer.specialty}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>Hours:</strong> <span>${trainer.startTime} - ${trainer.endTime}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>Assigned Members:</strong> <span>${assignedMembers.length}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-danger" onclick="deleteTrainer('${trainer.id}')">🗑️ Delete</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Filter members
+        function getFilteredMembers() {
+            const searchTerm = document.getElementById('memberSearch').value.toLowerCase();
+            const planFilter = document.getElementById('planFilter').value;
+            const experienceFilter = document.getElementById('experienceFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            return members.filter(member => {
+                const matchesSearch = member.name.toLowerCase().includes(searchTerm) ||
+                                    member.mobile.includes(searchTerm);
+                const matchesPlan = !planFilter || member.plan.toString() === planFilter;
+                const matchesExperience = !experienceFilter || member.experience === experienceFilter;
+                const matchesStatus = !statusFilter || member.status === statusFilter;
+                
+                return matchesSearch && matchesPlan && matchesExperience && matchesStatus;
+            });
+        }
+
+        function filterMembers() {
+            renderMembers();
+        }
+
+        // Delete functions
+        function deleteMember(id) {
+            if (confirm('Are you sure you want to delete this member?')) {
+                members = members.filter(m => m.id !== id);
+                saveData();
+                renderMembers();
+                updateDashboard();
+                generateTimeSlots();
+                showNotification('🗑️ Member deleted successfully!', 'success');
+            }
+        }
+
+        function deleteTrainer(id) {
+            if (confirm('Are you sure you want to delete this trainer?')) {
+                trainers = trainers.filter(t => t.id !== id);
+                // Remove trainer assignments from members
+                members.forEach(member => {
+                    if (member.assignedTrainer === id) {
+                        delete member.assignedTrainer;
+                        delete member.trainerName;
+                    }
+                });
+                saveData();
+                renderTrainers();
+                updateDashboard();
+                showNotification('🗑️ Trainer deleted successfully!', 'success');
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const totalMembers = members.length;
+            const activeMembers = members.filter(m => m.status === 'active').length;
+            const expiringMembers = members.filter(m => m.status === 'expiring').length;
+            const totalTrainers = trainers.length;
+            
+            document.getElementById('totalMembers').textContent = totalMembers;
+            document.getElementById('activeMembers').textContent = activeMembers;
+            document.getElementById('expiringMembers').textContent = expiringMembers;
+            document.getElementById('totalTrainers').textContent = totalTrainers;
+            
+            updateNotifications();
+        }
+
+        // Update analytics
+        function updateAnalytics() {
+            const monthlyRevenue = members.reduce((total, member) => {
+                const planPrices = { 1: 1000, 3: 2500, 6: 4500, 12: 8000 };
+                return total + (planPrices[member.plan] || 0);
+            }, 0);
+            
+            const averageStay = members.length > 0 ? 
+                (members.reduce((total, member) => total + member.plan, 0) / members.length).toFixed(1) : 0;
+            
+            const timeSlotCounts = {};
+            members.forEach(member => {
+                if (member.status === 'active') {
+                    timeSlotCounts[member.timeSlot] = (timeSlotCounts[member.timeSlot] || 0) + 1;
+                }
+            });
+            
+            const peakHour = Object.keys(timeSlotCounts).reduce((a, b) => 
+                timeSlotCounts[a] > timeSlotCounts[b] ? a : b, 'N/A');
+            
+            const retentionRate = members.length > 0 ? 
+                ((members.filter(m => m.status === 'active').length / members.length) * 100).toFixed(1) : 0;
+            
+            document.getElementById('monthlyRevenue').textContent = `₹${monthlyRevenue.toLocaleString()}`;
+            document.getElementById('averageStay').textContent = averageStay;
+            document.getElementById('peakHours').textContent = peakHour.split(' - ')[0] || 'N/A';
+            document.getElementById('retentionRate').textContent = `${retentionRate}%`;
+        }
+
+        // Check expiring memberships
+        function checkExpiringMemberships() {
+            const today = new Date();
+            
+            members.forEach(member => {
+                const endDate = new Date(member.endDate);
+                const daysUntilExpiry = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+                
+                if (daysUntilExpiry < 0) {
+                    member.status = 'expired';
+                } else if (daysUntilExpiry <= 1) {
+                    member.status = 'expiring';
+                } else {
+                    member.status = 'active';
+                }
+            });
+            
+            saveData();
+        }
+
+        // Update notifications
+        function updateNotifications() {
+            const container = document.getElementById('notificationsList');
+            container.innerHTML = '';
+            
+            const expiringMembers = members.filter(m => m.status === 'expiring');
+            const expiredMembers = members.filter(m => m.status === 'expired');
+            
+            if (expiringMembers.length === 0 && expiredMembers.length === 0) {
+                container.innerHTML = '<p style="color: #666; padding: 20px; text-align: center;">No notifications</p>';
+                return;
+            }
+            
+            expiringMembers.forEach(member => {
+                const notification = document.createElement('div');
+                notification.style.cssText = 'background: #fef3c7; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #f59e0b;';
+                notification.innerHTML = `
+                    <strong>⚠️ Expiring Soon:</strong> ${member.name}'s membership expires on ${member.endDate}
+                    <br><small>Contact: ${member.mobile}</small>
+                `;
+                container.appendChild(notification);
+            });
+            
+            expiredMembers.forEach(member => {
+                const notification = document.createElement('div');
+                notification.style.cssText = 'background: #fecaca; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #ef4444;';
+                notification.innerHTML = `
+                    <strong>🚨 Expired:</strong> ${member.name}'s membership expired on ${member.endDate}
+                    <br><small>Contact: ${member.mobile}</small>
+                `;
+                container.appendChild(notification);
+            });
+        }
+
+        // Settings functions
+        function updateSettings() {
+            gymData = {
+                name: document.getElementById('settingsGymName').value,
+                morningStart: document.getElementById('settingsMorningStart').value,
+                morningEnd: document.getElementById('settingsMorningEnd').value,
+                eveningStart: document.getElementById('settingsEveningStart').value,
+                eveningEnd: document.getElementById('settingsEveningEnd').value,
+                capacity: parseInt(document.getElementById('settingsCapacity').value) || 0
+            };
+            
+            localStorage.setItem('gymProData', JSON.stringify(gymData));
+            loadGymInfo();
+            generateTimeSlots();
+            showNotification('⚙️ Settings updated successfully!', 'success');
+        }
+
+        function backupData() {
+            const allData = {
+                gymData: gymData,
+                members: members,
+                trainers: trainers,
+                backupDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(allData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `GymPro-Backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showNotification('☁️ Data backup downloaded successfully!', 'success');
+        }
+
+        function resetApp() {
+            if (confirm('⚠️ Are you sure? This will delete ALL data and cannot be undone!')) {
+                if (confirm('🚨 FINAL WARNING: This will permanently delete all members, trainers, and settings!')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            }
+        }
+
+        // Export functions
+        function exportData() {
+            if (members.length === 0) {
+                showNotification('⚠️ No members to export!', 'warning');
+                return;
+            }
+            
+            const headers = ['Name', 'Age', 'Mobile', 'Plan (Months)', 'Start Date', 'End Date', 'Experience', 'Time Slot', 'Status', 'Trainer'];
+            const rows = members.map(member => [
+                member.name,
+                member.age,
+                member.mobile,
+                member.plan,
+                member.startDate,
+                member.endDate,
+                member.experience,
+                member.timeSlot,
+                member.status,
+                member.trainerName || 'Not Assigned'
+            ]);
+            
+            let csvContent = headers.join(',') + '\n';
+            rows.forEach(row => {
+                csvContent += row.map(field => `"${field}"`).join(',') + '\n';
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `GymPro-Members-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showNotification('📁 Member data exported successfully!', 'success');
+        }
+
+        function generateReport() {
+            const reportData = {
+                gymName: gymData.name,
+                reportDate: new Date().toLocaleDateString(),
+                totalMembers: members.length,
+                activeMembers: members.filter(m => m.status === 'active').length,
+                expiringMembers: members.filter(m => m.status === 'expiring').length,
+                expiredMembers: members.filter(m => m.status === 'expired').length,
+                totalTrainers: trainers.length,
+                monthlyRevenue: members.reduce((total, member) => {
+                    const planPrices = { 1: 1000, 3: 2500, 6: 4500, 12: 8000 };
+                    return total + (planPrices[member.plan] || 0);
+                }, 0),
+                membersByExperience: {
+                    beginner: members.filter(m => m.experience === 'Beginner').length,
+                    intermediate: members.filter(m => m.experience === 'Intermediate').length,
+                    advanced: members.filter(m => m.experience === 'Advanced').length
+                },
+                membersByPlan: {
+                    '1month': members.filter(m => m.plan === 1).length,
+                    '3months': members.filter(m => m.plan === 3).length,
+                    '6months': members.filter(m => m.plan === 6).length,
+                    '12months': members.filter(m => m.plan === 12).length
+                }
+            };
+            
+            const reportHtml = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>GymPro Report - ${reportData.gymName}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+                        .stat-card { background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; }
+                        .stat-number { font-size: 2em; font-weight: bold; color: #3b82f6; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+                        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                        th { background: #f8f9fa; }
+                        @media print { body { margin: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>🏋️ ${reportData.gymName}</h1>
+                        <h2>Monthly Report</h2>
+                        <p>Generated on: ${reportData.reportDate}</p>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-number">${reportData.totalMembers}</div>
+                            <div>Total Members</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${reportData.activeMembers}</div>
+                            <div>Active Members</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${reportData.expiringMembers}</div>
+                            <div>Expiring Soon</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">₹${reportData.monthlyRevenue.toLocaleString()}</div>
+                            <div>Monthly Revenue</div>
+                        </div>
+                    </div>
+                    
+                    <h3>Members by Experience Level</h3>
+                    <table>
+                        <tr><th>Experience Level</th><th>Count</th><th>Percentage</th></tr>
+                        <tr><td>Beginner</td><td>${reportData.membersByExperience.beginner}</td><td>${((reportData.membersByExperience.beginner/reportData.totalMembers)*100).toFixed(1)}%</td></tr>
+                        <tr><td>Intermediate</td><td>${reportData.membersByExperience.intermediate}</td><td>${((reportData.membersByExperience.intermediate/reportData.totalMembers)*100).toFixed(1)}%</td></tr>
+                        <tr><td>Advanced</td><td>${reportData.membersByExperience.advanced}</td><td>${((reportData.membersByExperience.advanced/reportData.totalMembers)*100).toFixed(1)}%</td></tr>
+                    </table>
+                    
+                    <h3>Members by Plan Duration</h3>
+                    <table>
+                        <tr><th>Plan Duration</th><th>Count</th><th>Revenue</th></tr>
+                        <tr><td>1 Month</td><td>${reportData.membersByPlan['1month']}</td><td>₹${(reportData.membersByPlan['1month'] * 1000).toLocaleString()}</td></tr>
+                        <tr><td>3 Months</td><td>${reportData.membersByPlan['3months']}</td><td>₹${(reportData.membersByPlan['3months'] * 2500).toLocaleString()}</td></tr>
+                        <tr><td>6 Months</td><td>${reportData.membersByPlan['6months']}</td><td>₹${(reportData.membersByPlan['6months'] * 4500).toLocaleString()}</td></tr>
+                        <tr><td>12 Months</td><td>${reportData.membersByPlan['12months']}</td><td>₹${(reportData.membersByPlan['12months'] * 8000).toLocaleString()}</td></tr>
+                    </table>
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob([reportHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `GymPro-Report-${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showNotification('📊 Report generated successfully!', 'success');
+        }
+
+        // Utility functions
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function saveData() {
+            localStorage.setItem('gymProMembers', JSON.stringify(members));
+            localStorage.setItem('gymProTrainers', JSON.stringify(trainers));
+        }
+
+        function loadData() {
+            const savedMembers = localStorage.getItem('gymProMembers');
+            const savedTrainers = localStorage.getItem('gymProTrainers');
+            const savedGymData = localStorage.getItem('gymProData');
+            
+            if (savedMembers) {
+                members = JSON.parse(savedMembers);
+            }
+            
+            if (savedTrainers) {
+                trainers = JSON.parse(savedTrainers);
+            }
+            
+            if (savedGymData) {
+                gymData = JSON.parse(savedGymData);
+            }
+        }
+
+        // Service Worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('data:application/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbChzZWxmLnNraXBXYWl0aW5nKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBldmVudCA9PiB7CiAgZXZlbnQud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZXZlbnQgPT4gewogIGV2ZW50LnJlc3BvbmRXaXRoKGZldGNoKGV2ZW50LnJlcXVlc3QpKTsKfSk7')
+                .then(function(registration) {
+                    console.log('ServiceWorker registration successful');
+                }, function(err) {
+                    console.log('ServiceWorker registration failed');
+                });
+            });
+        }
+
+        // Auto-save functionality
+        setInterval(() => {
+            if (members.length > 0 || trainers.length > 0) {
+                checkExpiringMemberships();
+                updateDashboard();
+            }
+        }, 60000); // Check every minute
+
+        // Install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install button after setup
+            setTimeout(() => {
+                if (localStorage.getItem('gymProSetup') && !localStorage.getItem('installPromptShown')) {
+                    const installBtn = document.createElement('button');
+                    installBtn.className = 'btn';
+                    installBtn.innerHTML = '📱 Install App';
+                    installBtn.style.position = 'fixed';
+                    installBtn.style.bottom = '20px';
+                    installBtn.style.right = '20px';
+                    installBtn.style.zIndex = '1000';
+                    installBtn.onclick = () => {
+                        deferredPrompt.prompt();
+                        deferredPrompt.userChoice.then((choiceResult) => {
+                            if (choiceResult.outcome === 'accepted') {
+                                showNotification('📱 App installed successfully!', 'success');
+                            }
+                            deferredPrompt = null;
+                            installBtn.remove();
+                        });
+                        localStorage.setItem('installPromptShown', 'true');
+                    };
+                    document.body.appendChild(installBtn);
+                    
+                    setTimeout(() => {
+                        if (installBtn.parentNode) {
+                            installBtn.remove();
+                            localStorage.setItem('installPromptShown', 'true');
+                        }
+                    }, 10000); // Remove after 10 seconds
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
